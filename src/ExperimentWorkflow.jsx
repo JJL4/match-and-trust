@@ -1,0 +1,27 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Download, FlaskConical } from 'lucide-react';
+import { OFFERS, readLog, startParticipant, endParticipant, recordEvent, summarize, toCsv } from './experiments.js';
+
+export function PremiumOffers() {
+  const [selected, setSelected] = useState(null);
+  return <section className="panel experiment-offers"><p className="eyebrow">FUTURE FEATURES · CONCEPT TEST</p><h2>Need more support?</h2><p className="note">These options are not available yet. No payment or contact details will be requested.</p><div className="offer-grid">{OFFERS.map(o => <article className="offer-card" key={o.id}><h3>{o.title}</h3><p>{o.description}</p><button className="btn secondary small" onClick={() => {recordEvent('offer', o.id); setSelected(o.id);}}>{o.title} (${o.price})</button></article>)}</div>{selected && <div className="notice" role="status">{OFFERS.find(o => o.id === selected).title} is not live yet. Thank you for exploring this concept. No payment was made.</div>}</section>;
+}
+
+export function ExperimentDashboard({ resetJourney }) {
+  const navigate = useNavigate();
+  const [error, setError] = useState('');
+  const [log, setLog] = useState(() => {try {return readLog();} catch {return null;}});
+  const totals = summarize(log?.participants || []);
+  function run(action) {try {const updated = action();setLog(updated);setError('');return true;} catch(e) {setError(e.message || 'Storage unavailable');return false;}}
+  function begin() {if(run(()=>startParticipant())) {resetJourney();navigate('/');}}
+  function download() {try {const latest = readLog(); const url = URL.createObjectURL(new Blob([toCsv(latest.participants)], {type:'text/csv;charset=utf-8;'})); const a = document.createElement('a');a.href=url;a.download='match-trust-experiment-results.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setError('');} catch(e) {setError(e.message);}}
+  const metrics = [['People reached',totals.reached],['Intake started',totals.started],['Intake completed',totals.completed],['Saved 2+ current matches',totals.relevant],['More matches interest',totals.offers.more],['Former client interest',totals.offers.client],['Case-prep interest',totals.offers.pack]];
+  return <main className="container flow-page results"><p className="eyebrow">TEAM WORKSPACE · LOCAL EXPERIMENTS</p><h1>Experiment dashboard</h1><p className="lead">Measure actions, not just opinions.</p><div className="notice"><FlaskConical size={20}/> Facilitator-led test on this browser only. Start one session per eligible participant reached (even if they never open intake), then end it when they finish or decline. Use fictional scenarios, explain local action logging, and obtain consent for logging before a session. Do not enter names or private legal details. Only include eligible real participants in reported results; practice in another browser or profile.</div>
+    {(!log || error)&&<p className="review-error" role="alert">{error || 'Local experiment storage could not be loaded.'}</p>}
+    <section className="panel experiment-controls"><h2>{log?.activeId ? `Active participant: ${log.activeId}` : 'No active participant'}</h2><p className="note">Starting a participant clears the current intake answers and saved lawyers, not reviews or prior experiment records.</p><div className="action-bar"><button className="btn" disabled={!log || Boolean(log.activeId)} onClick={begin}>Start participant</button>{log?.activeId&&<><Link className="btn secondary" to="/">Resume session</Link><button className="btn secondary" onClick={()=>run(()=>endParticipant())}>End participant</button></>}<button className="btn secondary" onClick={()=>run(()=>readLog())}>Refresh counts</button><button className="btn secondary" disabled={!log?.participants.length} onClick={download}><Download size={17}/> Export CSV</button></div></section>
+    <div className="experiment-metrics">{metrics.map(([label,n])=><div className="panel metric" key={label}><strong>{n}</strong><span>{label}</span></div>)}</div>
+    <section className="panel experiment-controls"><h2>Experiment definitions</h2><p>#5: completed intake / people reached. Original target: 10 of 20.</p><p>#10: participants saving at least two of their displayed matches / participants who completed intake in this test. Proposed retest: at least 6 of 10.</p><p>#18 / #19 / #22: distinct participants clicking each offer. Clicks indicate interest, not actual payment. Original target: 2 of 20 reached per offer.</p><p className="note">This dashboard is a new cohort, not a continuation of the earlier A/B experiment. No real review or proof verification metrics are inferred from sample reviews. No remote analytics or automatic usual-search control.</p></section>
+    <section className="panel experiment-controls"><h2>Participant records</h2>{!log?.participants.length ? <p className="note">No participant data yet.</p>:<div className="table-scroll"><table className="comparison-table"><thead><tr>{['ID','Intake','Saved matches','Offer clicks','Status'].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{log.participants.map(p=><tr key={p.id}><th>{p.id}</th><td>{p.completed?'Completed':p.started?'Started':'Not opened'}</td><td>{p.matchIds.filter(id=>p.savedIds.includes(id)).length}</td><td>{p.offers.length}</td><td>{p.ended?'Ended':'Active'}</td></tr>)}</tbody></table></div>}</section>
+  </main>;
+}
