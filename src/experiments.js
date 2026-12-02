@@ -1,3 +1,4 @@
+import { recordRemote, remoteActive } from './remoteStudy.js';
 // Local, facilitator-led experiment log. No names, legal details or review text.
 export const EXPERIMENT_KEY = 'match-trust-experiments-v1';
 export const OFFERS = [
@@ -15,6 +16,7 @@ export function readLog(storage = globalThis.localStorage) {
 }
 function write(log, storage) { storage.setItem(EXPERIMENT_KEY, JSON.stringify(log)); return log; }
 export function startParticipant(storage = globalThis.localStorage) {
+  if (remoteActive()) throw new Error('Finish the remote study and sync it before starting a local session.');
   const log = readLog(storage);
   if (log.activeId) throw new Error('End the current participant first.');
   const id = `P${String(log.participants.length + 1).padStart(3, '0')}`;
@@ -26,6 +28,7 @@ export function endParticipant(storage = globalThis.localStorage) {
   return write({ activeId: null, participants: log.participants.map(p => p.id === log.activeId ? { ...p, ended: true } : p) }, storage);
 }
 export function recordEvent(type, value, storage = globalThis.localStorage) {
+  if (remoteActive()) { recordRemote(type, value); return true; }
   try {
     const log = readLog(storage);
     if (!log.activeId) return false;

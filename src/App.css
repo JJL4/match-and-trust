@@ -50,3 +50,6 @@
 .resource-card .btn { margin-top: auto; white-space: normal; text-align: left; }
 .resources-page .notice { margin: 1rem 0; }
 .resources-page > .note { margin: 1rem 0; }
+
+.study-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:16px; }
+.study-banner .action-bar { margin:0; }

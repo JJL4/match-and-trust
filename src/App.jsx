@@ -9,6 +9,7 @@ import { publishedReviews } from './reviews.js';
 import { ExperimentDashboard, PremiumOffers } from './ExperimentWorkflow.jsx';
 import { recordEvent } from './experiments.js';
 import LegalResources, { ResourceSuggestions } from './LegalResources.jsx';
+import { RemoteStudy, StudyBanner } from './RemoteStudy.jsx';
 
 const questions = [
   { key: 'issue', label: 'What housing issue do you need help with?', options: issues },
@@ -187,8 +188,9 @@ function App() {
   const [answers,setAnswers] = useStoredState('match-trust-answers-v1', {});
   const [saved,setSaved] = useStoredState('match-trust-saved-v1', []);
   const { reviews, setReviews, storageError } = useReviews();
-  return <BrowserRouter><ScrollOnNavigation/><Navbar saved={saved}/>{storageError && <div className="notice" role="alert">Browser storage is unavailable. Reviews will not persist after refresh.</div>}<Routes>
+  return <BrowserRouter><ScrollOnNavigation/><Navbar saved={saved}/><StudyBanner/>{storageError && <div className="notice" role="alert">Browser storage is unavailable. Reviews will not persist after refresh.</div>}<Routes>
     <Route path="/" element={<Home/>}/>
+    <Route path="/study" element={<RemoteStudy resetJourney={() => {setAnswers({});setSaved([]);}}/>}/>
     <Route path="/resources" element={<LegalResources answers={answers}/>}/>
     <Route path="/intake" element={<Intake answers={answers} setAnswers={setAnswers}/>}/>
     <Route path="/results" element={<Results answers={answers} saved={saved} setSaved={setSaved}/>}/>
