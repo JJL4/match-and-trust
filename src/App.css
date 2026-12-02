@@ -61,3 +61,14 @@
 .match-status{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px 18px;background:#eff6f4;border-radius:10px;padding:15px;margin:14px 0;font-size:.92rem;line-height:1.55;}
 .match-status p{margin:0;}.source-line{font-size:.88rem;}.source-line a,.footer a{display:inline-flex;align-items:center;gap:4px;text-decoration:underline;text-underline-offset:3px;}.result-header .fee{max-width:240px;white-space:normal;text-align:right;}.directory-filters input[type=search]{width:100%;padding:10px;border:1px solid #cbd5d1;border-radius:8px;}
 @media(max-width:650px){.result-header .fee{text-align:left;max-width:100%;}.match-status{grid-template-columns:1fr;}}
+/* Shared catalog editor */
+.admin-form {display:grid;gap:16px;}
+.admin-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+.admin-form label:not(.admin-check),.admin-grid label {display:grid;gap:6px;font-weight:600;}
+.admin-form input:not([type=checkbox]),.admin-form select,.admin-form textarea {width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#fff;color:#142d42;}
+.admin-form fieldset {border:1px solid #d5e4e1;border-radius:8px;padding:12px;min-width:0;}
+.admin-form legend {font-weight:700;padding:0 4px;}
+.admin-checks {display:flex;flex-wrap:wrap;gap:10px 16px;}
+.admin-form .admin-checks label,.admin-check {display:flex!important;align-items:center;gap:7px;font-weight:400;}
+.admin-row {display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid #d5e4e1;}
+@media(max-width:700px){.admin-grid{grid-template-columns:1fr}.admin-row{align-items:flex-start;flex-direction:column}}

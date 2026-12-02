@@ -1,0 +1,15 @@
+# Match & Trust v1.0 — shared provider catalog
+
+Apply over v0.9. Back up any independent edits first. No additional packages or environment variables. Requires the existing Supabase project and moderator allowlist from 04_shared_reviews.sql.
+
+1. Run `supabase/08_provider_catalog.sql` in the existing Supabase SQL Editor. This creates a new table and seeds 24 public listings. Rerunning the script does not overwrite existing edits (ON CONFLICT DO NOTHING). It does not touch studies or reviews.
+2. Verify `select count(*) from public.mt_providers where active;` returns 24 on a fresh install.
+3. Extract the patch into the project root and run `npm run dev`. Visit `/directory`; the setup-mode notice should disappear once Supabase is connected. Visit `/admin/providers` and sign in with the existing moderator account. You can also use the old `/moderation` URL.
+4. Test an edit on a real listing using an actual documented correction (or archive/restore one). Open another browser with no moderator login and refresh `/directory`, `/results`, and a saved profile. Verify the changes are visible, archived providers are not accessible, and restoring works. Do not use fake public listings. Test a signed-out visitor and a non-moderator account: they must not write or see archived rows. Verify the existing experiment flow using a practice link, then remove only that practice session.
+5. `npm run build`, inspect `git status`, commit and push. Do not commit environment credentials. Vercel redeploys as before.
+
+The website reads only active public records. Moderators may add/edit/archive/restore via row-level policies, using existing `mt_is_moderator()`. No client delete permission is granted. The catalog is loaded at page startup; other devices see changes on refresh. A missing table or unconfigured Supabase uses the bundled 24 entries with a notice. Other database failures stop matching rather than silently reviving archived providers. An empty live catalog stays empty. Saved IDs remain local. Changing listings during active studies can change results after page reload; freeze the catalog during a research cohort. Existing experiment data should be separated by study version externally.
+
+Registration checks are manual named-attorney checks, with a date, outcome and source. They do not certify a law firm or guarantee that an attorney is currently licensed, available, affordable or appropriate. Seed listings are sourced from public sites; previous 20 entries are carried forward without independent registration checks. Unknown language/fee/format remains unknown. No fictional reviews or real-client review submission. Real client verification/moderation requires a separate privacy-aware design.
+
+Tests performed: all 2,700 questionnaire combinations against the seed; 3 distinct real leads for each, 418 with >=1 fully documented private-practice preference fit; empty/custom provider list handling; JavaScript/JSX syntax transpilation. Not tested against live PostgreSQL or browser; perform the tests above before collecting research data.
