@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck, Star, CheckCircle, FileCheck } from 'lucide-react';
+import { cloudReviewsEnabled } from './cloudReviews.js';
 import { lawyers } from './lawyers';
 import { recordEvent } from './experiments.js';
 import { REVIEW_KEY, loadReviews, createReview, moderateReview, publishedReviews } from './reviews.js';
@@ -26,7 +27,7 @@ export function ReviewSection({ lawyer, reviews }) {
   const list = publishedReviews(reviews, lawyer.id);
   return <section className="panel profile-panel review-section">
     <div className="result-header"><div><p className="eyebrow">CLIENT FEEDBACK · DEMO</p><h2>Client reviews</h2></div><Link className="btn small" to={`/lawyer/${lawyer.id}/review`}>Write a review</Link></div>
-    <p className="note">All feedback here is simulated and stored in this browser. Moderation does not verify a lawyer or a client relationship.</p>
+    <p className="note">{cloudReviewsEnabled ? "All feedback here is fictional, shared after moderator approval, and not verified. Refresh the page to see new approvals." : "All feedback here is simulated and stored in this browser. Moderation does not verify a lawyer or a client relationship."}</p>
     {list.length === 0 ? <p className="review-empty">No approved sample reviews yet.</p> : list.map(r => <article className="review-item" key={r.id}>
       <div className="result-header"><strong>{r.alias}</strong><Stars rating={r.rating}/></div>
       <p className="review-status approved">Moderated sample · Not verified</p><p className="review-text">{r.text}</p>

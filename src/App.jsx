@@ -5,6 +5,8 @@ import { issues, boroughs, languages, budgets, formats, lawyers } from './lawyer
 import { findMatches } from './matching';
 import './App.css';
 import { useReviews, ReviewSection, ReviewForm, Moderation } from './ReviewWorkflow.jsx';
+import { cloudReviewsEnabled } from './cloudReviews.js';
+import { useCloudReviews, CloudReviewForm, CloudModeration } from './CloudReviewWorkflow.jsx';
 import { publishedReviews } from './reviews.js';
 import { ExperimentDashboard, PremiumOffers } from './ExperimentWorkflow.jsx';
 import { recordEvent } from './experiments.js';
@@ -99,7 +101,7 @@ function Results({ answers, saved, setSaved }) {
   </main>;
 }
 
-function Footer() { return <footer className="footer"><div className="container"><div className="logo"><Scale size={24}/> Match & Trust</div><p>Cornell Tech · Product Studio · Group 515</p><p>Educational prototype. Not legal advice. Profiles and prices are illustrative.</p><p><Link className="footer-link" to="/resources">Real legal resources</Link> · <Link className="footer-link" to="/moderation">Demo moderation workspace</Link> · <Link className="footer-link" to="/experiments">Experiment dashboard</Link></p></div></footer>; }
+function Footer() { return <footer className="footer"><div className="container"><div className="logo"><Scale size={24}/> Match & Trust</div><p>Cornell Tech · Product Studio · Group 515</p><p>Educational prototype. Not legal advice. Profiles and prices are illustrative.</p><p><Link className="footer-link" to="/resources">Real legal resources</Link> · <Link className="footer-link" to="/moderation">{cloudReviewsEnabled ? "Moderator sign-in" : "Demo moderation workspace"}</Link> · <Link className="footer-link" to="/experiments">Experiment dashboard</Link></p></div></footer>; }
 
 function useStoredState(key, fallback) {
   const [value, setValue] = useState(() => {
@@ -132,7 +134,8 @@ function SaveButton({ lawyer, saved, setSaved }) {
   return <button className={`btn ${isSaved ? 'secondary' : ''}`} aria-pressed={isSaved} onClick={() => { recordEvent(isSaved ? 'unsave' : 'save', lawyer.id); setSaved(prev => prev.includes(lawyer.id) ? prev.filter(id => id !== lawyer.id) : [...prev, lawyer.id]); }}><Bookmark size={18}/>{isSaved ? 'Saved — remove' : 'Save lawyer'}</button>;
 }
 
-function LawyerProfile({ saved, setSaved, reviews }) {
+function LawyerProfile({ saved, setSaved, reviews, refresh }) {
+  useEffect(() => { if (refresh) void refresh(); }, [refresh]);
   const { id } = useParams();
   const lawyer = lawyers.find(l => l.id === id);
   if (!lawyer) return <main className="container flow-page"><h1>Profile not found</h1><Link className="btn" to="/results">Back to matches</Link></main>;
@@ -165,7 +168,8 @@ function SavedLawyers({ saved, setSaved }) {
   </main>;
 }
 
-function Compare({ saved, reviews }) {
+function Compare({ saved, reviews, refresh }) {
+  useEffect(() => { if (refresh) void refresh(); }, [refresh]);
   const candidates = saved.map(id => lawyers.find(l => l.id === id)).filter(Boolean);
   const [selected, setSelected] = useState(() => candidates.slice(0,3).map(l => l.id));
   const list = candidates.filter(l => selected.includes(l.id));
@@ -184,22 +188,23 @@ function Compare({ saved, reviews }) {
   </main>;
 }
 
+const useActiveReviews = cloudReviewsEnabled ? useCloudReviews : useReviews;
 function App() {
   const [answers,setAnswers] = useStoredState('match-trust-answers-v1', {});
   const [saved,setSaved] = useStoredState('match-trust-saved-v1', []);
-  const { reviews, setReviews, storageError } = useReviews();
-  return <BrowserRouter><ScrollOnNavigation/><Navbar saved={saved}/><StudyBanner/>{storageError && <div className="notice" role="alert">Browser storage is unavailable. Reviews will not persist after refresh.</div>}<Routes>
+  const { reviews, setReviews, storageError, refresh, cloudError } = useActiveReviews();
+  return <BrowserRouter><ScrollOnNavigation/><Navbar saved={saved}/><StudyBanner/>{cloudError && <div className="container notice" role="alert">Shared reviews unavailable. Refresh after checking the database setup.</div>}{storageError && <div className="notice" role="alert">Browser storage is unavailable. Reviews will not persist after refresh.</div>}<Routes>
     <Route path="/" element={<Home/>}/>
     <Route path="/study" element={<RemoteStudy resetJourney={() => {setAnswers({});setSaved([]);}}/>}/>
     <Route path="/resources" element={<LegalResources answers={answers}/>}/>
     <Route path="/intake" element={<Intake answers={answers} setAnswers={setAnswers}/>}/>
     <Route path="/results" element={<Results answers={answers} saved={saved} setSaved={setSaved}/>}/>
-    <Route path="/lawyer/:id" element={<LawyerProfile saved={saved} setSaved={setSaved} reviews={reviews}/>}/>
+    <Route path="/lawyer/:id" element={<LawyerProfile saved={saved} setSaved={setSaved} reviews={reviews} refresh={refresh}/>}/>
     <Route path="/saved" element={<SavedLawyers saved={saved} setSaved={setSaved}/>}/>
-    <Route path="/compare" element={<Compare saved={saved} reviews={reviews}/>}/>
-    <Route path="/lawyer/:id/review" element={<ReviewForm setReviews={setReviews}/>}/>
+    <Route path="/compare" element={<Compare saved={saved} reviews={reviews} refresh={refresh}/>}/>
+    <Route path="/lawyer/:id/review" element={cloudReviewsEnabled ? <CloudReviewForm/> : <ReviewForm setReviews={setReviews}/>}/>
     <Route path="/experiments" element={<ExperimentDashboard resetJourney={() => {setAnswers({});setSaved([]);}}/>}/>
-    <Route path="/moderation" element={<Moderation reviews={reviews} setReviews={setReviews}/>}/>
+    <Route path="/moderation" element={cloudReviewsEnabled ? <CloudModeration refresh={refresh}/> : <Moderation reviews={reviews} setReviews={setReviews}/>}/>
     <Route path="*" element={<main className="container flow-page"><h1>Page not found</h1><Link className="btn" to="/">Return home</Link></main>}/>
   </Routes><Footer/></BrowserRouter>;
 }
