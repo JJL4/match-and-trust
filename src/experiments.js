@@ -1,6 +1,6 @@
 import { recordRemote, remoteActive } from './remoteStudy.js';
 // Local, facilitator-led experiment log. No names, legal details or review text.
-export const EXPERIMENT_KEY = 'match-trust-experiments-v1';
+export const EXPERIMENT_KEY = 'match-trust-experiments-real-v09';
 export const OFFERS = [
   { id: 'more', title: 'See more matches', price: 5, description: 'Explore additional lawyer options.' },
   { id: 'client', title: 'Contact a former client', price: 5, description: 'Ask a former client about their experience.' },

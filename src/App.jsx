@@ -1,21 +1,16 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, Link, useNavigate, useLocation, useParams } from 'react-router-dom';
-import { Scale, ArrowRight, ArrowLeft, ShieldCheck, Wallet, Languages, ClipboardList, Users, Bookmark, CheckCircle, MapPin, Columns3 } from 'lucide-react';
-import { issues, boroughs, languages, budgets, formats, lawyers } from './lawyers';
-import { findMatches } from './matching';
+import { BrowserRouter, Routes, Route, Link, Navigate, useNavigate, useLocation, useParams } from 'react-router-dom';
+import { Scale, ArrowRight, ArrowLeft, ShieldCheck, Wallet, Languages, ClipboardList, Users, Bookmark, ExternalLink } from 'lucide-react';
+import { issues, boroughs, languages, budgets, formats } from './lawyers.js';
+import { directory, rankProviders, evaluate, registrationUrl, checkedOn } from './attorneyDirectory.js';
 import './App.css';
-import { useReviews, ReviewSection, ReviewForm, Moderation } from './ReviewWorkflow.jsx';
-import { cloudReviewsEnabled } from './cloudReviews.js';
-import { useCloudReviews, CloudReviewForm, CloudModeration } from './CloudReviewWorkflow.jsx';
-import { publishedReviews } from './reviews.js';
 import { ExperimentDashboard, PremiumOffers } from './ExperimentWorkflow.jsx';
 import { recordEvent } from './experiments.js';
 import LegalResources, { ResourceSuggestions } from './LegalResources.jsx';
 import { RemoteStudy, StudyBanner } from './RemoteStudy.jsx';
-
 const questions = [
   { key: 'issue', label: 'What housing issue do you need help with?', options: issues },
-  { key: 'borough', label: 'Where would you prefer your lawyer to be based?', options: boroughs },
+  { key: 'borough', label: 'Which borough should the provider serve?', options: boroughs },
   { key: 'language', label: 'What language would you prefer to communicate in?', options: languages },
   { key: 'budget', label: 'What is your maximum initial consultation budget?', options: budgets.map(String), display: x => x === 'Any' ? 'No maximum' : x === '0' ? 'Free consultation only' : `Up to $${x}` },
   { key: 'format', label: 'How would you prefer to meet your lawyer?', options: formats },
@@ -24,28 +19,28 @@ const questions = [
 function Navbar({ saved }) {
   return <header className="navbar"><div className="container nav-inner">
     <Link className="logo" to="/"><Scale size={28}/><span>Match & Trust</span></Link>
-    <nav><a href="/#how-it-works">How it works</a><Link to="/resources">Legal resources</Link><Link className="saved-nav" to="/saved"><Bookmark size={17}/> Saved ({saved.length})</Link><Link className="btn small" to="/intake">Find a lawyer</Link></nav>
+    <nav><a href="/#how-it-works">How it works</a><Link to="/resources">Legal resources</Link><Link className="directory-nav" to="/directory">Provider directory</Link><Link className="saved-nav" to="/saved"><Bookmark size={17}/> Saved ({saved.length})</Link><Link className="btn small" to="/intake">Find a lawyer</Link></nav>
   </div></header>;
 }
 
 function Home() {
   const features = [
     [Scale, 'Housing-specific expertise', 'Find options for your particular housing dispute.'],
-    [Wallet, 'Transparent consultation fees', 'Explore options within your budget.'],
-    [Languages, 'Language preferences', 'Communicate in a language you are comfortable with.'],
+    [Wallet, 'Published consultation fees', 'See published costs and identify unconfirmed fees.'],
+    [Languages, 'Language preferences', 'See published language support and interpretation options.'],
     [ShieldCheck, 'Compare with confidence', 'See relevant information before deciding whom to contact.'],
   ];
   const steps = [
     [ClipboardList, 'Tell us your needs', 'Answer five simple questions. No confidential case details needed.'],
-    [Users, 'Get matched', 'Receive up to three free, personalized lawyer matches.'],
+    [Users, 'Get matched', 'Receive up to three real legal-provider suggestions, with preference gaps shown.'],
     [Bookmark, 'Save your options', 'Keep track of lawyers you would consider contacting.'],
   ];
   return <main>
     <section className="hero"><div className="container hero-grid">
       <div><p className="eyebrow">NYC HOUSING LAW · MADE ACCESSIBLE</p><h1>Find a housing lawyer you can <span>trust.</span></h1>
         <p className="lead">Personalized lawyer matches for international student renters navigating housing disputes in New York City.</p>
-        <Link className="btn" to="/intake">Get my 3 free matches <ArrowRight size={20}/></Link>
-        <p className="note">Matching is free. Consultation fees may vary. Prototype using sample profiles.</p><Link className="resource-home-link" to="/resources">Looking for real legal help? Explore public resources <ArrowRight size={16}/></Link>
+        <Link className="btn" to="/intake">Find my free matches <ArrowRight size={20}/></Link>
+        <p className="note">Matching is free. Consultation fees may vary. Publicly sourced listings; confirm fees, credentials and availability directly.</p><Link className="resource-home-link" to="/resources">Explore public legal resources <ArrowRight size={16}/></Link><div><Link className="resource-home-link" to="/directory">Browse real attorneys and legal aid <ArrowRight size={16}/></Link></div>
       </div>
       <div className="panel"><h2>Your legal needs come first.</h2>
         {features.map(([Icon, title, text]) => <div className="feature" key={title}><div className="feature-icon"><Icon size={24}/></div><div><h3>{title}</h3><p>{text}</p></div></div>)}
@@ -66,7 +61,7 @@ function Intake({ answers, setAnswers }) {
   function next(e) {
     e.preventDefault();
     if (!answers[q.key]) return;
-    if (step === questions.length - 1) { recordEvent('intake_complete', findMatches(lawyers, answers).slice(0,3).map(l => l.id)); navigate('/results'); }
+    if (step === questions.length - 1) { recordEvent('intake_complete', rankProviders(answers).slice(0,3).map(l => l.id)); navigate('/results'); }
     else setStep(s => s + 1);
   }
   return <main className="container flow-page"><div className="flow-card panel">
@@ -81,131 +76,28 @@ function Intake({ answers, setAnswers }) {
   </div></main>;
 }
 
-function Results({ answers, saved, setSaved }) {
-  if (!questions.every(q => answers[q.key])) return <main className="container flow-page"><h1>Start with your preferences.</h1><Link className="btn" to="/intake">Start questionnaire</Link></main>;
-  const matches = findMatches(lawyers, answers).slice(0,3);
-  function toggle(id) { recordEvent(saved.includes(id) ? 'unsave' : 'save', id); setSaved(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev,id]); }
-  return <main className="container flow-page results"><p className="eyebrow">YOUR PERSONALIZED RESULTS</p><h1>Your lawyer matches</h1><p className="lead">{answers.issue} · {answers.borough} · {answers.language}</p>
-    <div className="notice">Educational demo: all profiles and fees are fictional. No lawyer is contacted. These results reflect preferences, not lawyer quality or legal outcomes.</div>
-    <div className="results-top"><strong>{matches.length} eligible matches shown · {saved.length} saved</strong><Link to="/intake">Edit preferences</Link></div>
-    <div className="action-bar"><Link className="btn secondary small" to="/saved"><Bookmark size={17}/> View saved ({saved.length})</Link><Link className="btn secondary small" to="/compare"><Columns3 size={17}/> Compare lawyers</Link></div>
-    {matches.length === 0 && <div className="panel"><h2>No matches within your constraints.</h2><p>Try adjusting your budget or issue selection.</p></div>}
-    {matches.map(l => <article className="panel result-card" key={l.id}><div className="result-header"><div><p className="eyebrow">SAMPLE PROFILE</p><h2>{l.name}</h2><p className="note">{l.experience} years of illustrative experience</p></div><strong className="fee">{l.fee === 0 ? 'Free consultation' : `$${l.fee} consultation`}</strong></div>
-      <div className="profile-info"><span><MapPin size={18}/>{l.borough}</span><span><Languages size={18}/>{l.languages.join(', ')}</span><span>{l.formats.join(' / ')}</span></div>
-      <p><strong>Practice areas:</strong> {l.issues.join(', ')}</p><div className="reasons"><p><CheckCircle size={17}/> Matches your housing issue and budget</p><p>{l.sameLanguage ? 'Meets language preference' : 'Preferred language unavailable'}</p><p>{l.sameBorough ? 'Meets location preference' : 'Outside preferred borough'}</p><p>{l.sameFormat ? 'Meets meeting preference' : 'Preferred meeting format unavailable'}</p></div>
-      <div className="action-bar"><Link className="btn secondary" to={`/lawyer/${l.id}`}>View profile <ArrowRight size={18}/></Link><button className={`btn ${saved.includes(l.id) ? 'secondary' : ''}`} onClick={() => toggle(l.id)} aria-pressed={saved.includes(l.id)}><Bookmark size={18}/>{saved.includes(l.id) ? 'Saved — remove' : 'Save lawyer'}</button></div>
-    </article>)}
-    <ResourceSuggestions answers={answers}/>
-    <PremiumOffers/>
-    {matches.length > 0 && matches.length < 3 && <p className="note">Fewer than three profiles meet your issue and budget. We do not add unsuitable matches just to fill the list.</p>}
-  </main>;
+function Source({href,children}){return <a href={href} target="_blank" rel="noopener noreferrer">{children} <ExternalLink size={14}/></a>}
+function Disclosure(){return <div className="notice"><ShieldCheck size={18}/> Publicly documented providers, not independently vetted. Confirm attorney registration, availability, language, costs and conflicts directly. Legal aid and referral services are not individual lawyers. No legal advice or guarantee of representation.</div>}
+function SaveButton({d,saved,toggle}){const on=saved.includes(d.id);return <button className={`btn ${on?'secondary':''}`} aria-pressed={on} onClick={()=>toggle(d.id)}><Bookmark size={17}/>{on?'Saved — remove':'Save option'}</button>}
+function Status({d}){return <div className="match-status"><p><strong>Issue:</strong> {d.issueStatus}</p><p><strong>Location:</strong> {d.areaOK?'Documented service area fits':'Outside documented preferred area'}</p><p><strong>Language:</strong> {d.langStatus}</p><p><strong>Budget:</strong> {d.feeStatus}</p><p><strong>Meeting:</strong> {d.formatStatus}</p></div>}
+function ProviderCard({d,saved,toggle,showStatus=true}){return <article className="panel result-card"><div className="result-header"><div><p className="eyebrow">{d.kind} · {showStatus?(d.exact?'PUBLISHED PREFERENCES FIT':'OPTION — CHECK DETAILS'):'PUBLIC LISTING'}</p><h2>{d.name}</h2><p className="note">{d.area}</p></div><strong className="fee">{d.feeText}</strong></div><p>{d.scope}</p>{showStatus&&<Status d={d}/>}<p className="note">{d.note}</p><p className="source-line"><Source href={d.source}>Practice source</Source>{d.extraSource&&<> · <Source href={d.extraSource}>Additional source</Source></>}</p><div className="action-bar"><Link className="btn secondary" to={`/lawyer/${d.id}`}>View details <ArrowRight size={17}/></Link><SaveButton d={d} saved={saved} toggle={toggle}/></div></article>}
+function Results({answers,saved,toggle}){
+ if(!questions.every(q=>answers[q.key]))return <main className="container flow-page"><h1>Start with your preferences.</h1><Link className="btn" to="/intake">Start questionnaire</Link></main>;
+ const ranked=rankProviders(answers), matches=ranked.slice(0,3), exact=matches.filter(d=>d.exact).length;
+ return <main className="container flow-page results"><p className="eyebrow">YOUR PERSONALIZED RESULTS</p><h1>Your legal options</h1><p className="lead">{answers.issue} · {answers.borough} · {answers.language}</p><Disclosure/><div className="results-top"><strong>{matches.length} real options · {exact} published preference fits</strong><Link to="/intake">Edit preferences</Link></div>{exact<3&&<div className="panel"><h2>{exact===0?'No fully documented private-attorney match':'Some preferences need confirmation'}</h2><p>These are real leads, not guaranteed matches. Missing information is marked on each card. We do not invent language support, prices or meeting formats.</p></div>}{matches.map(d=><ProviderCard key={d.id} d={d} saved={saved} toggle={toggle}/>)}<div className="action-bar"><Link className="btn" to="/directory">Browse all relevant providers <ArrowRight size={18}/></Link><Link className="btn secondary" to="/compare">Compare saved options</Link></div><ResourceSuggestions answers={answers}/><PremiumOffers/></main>
 }
-
-function Footer() { return <footer className="footer"><div className="container"><div className="logo"><Scale size={24}/> Match & Trust</div><p>Cornell Tech · Product Studio · Group 515</p><p>Educational prototype. Not legal advice. Profiles and prices are illustrative.</p><p><Link className="footer-link" to="/resources">Real legal resources</Link> · <Link className="footer-link" to="/moderation">{cloudReviewsEnabled ? "Moderator sign-in" : "Demo moderation workspace"}</Link> · <Link className="footer-link" to="/experiments">Experiment dashboard</Link></p></div></footer>; }
-
-function useStoredState(key, fallback) {
-  const [value, setValue] = useState(() => {
-    try {
-      const raw = localStorage.getItem(key);
-      if (!raw) return fallback;
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(fallback)) return Array.isArray(parsed) ? parsed.filter(id => lawyers.some(l => l.id === id)) : fallback;
-      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : fallback;
-    } catch { return fallback; }
-  });
-  useEffect(() => {
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Storage may be unavailable. */ }
-  }, [key, value]);
-  return [value, setValue];
+function Directory({answers,saved,toggle}){
+ const [filters,setFilters]=useState(()=>({issue:answers.issue||'All',borough:answers.borough||'Any borough',language:answers.language||'No preference',budget:answers.budget||'Any',format:answers.format||'Either',kind:'All',query:'',strict:false}));
+ const change=(k,v)=>setFilters(f=>({...f,[k]:v}));
+ const rows=rankProviders(filters).filter(d=>(filters.kind==='All'||d.kind===filters.kind)&&(!filters.strict||d.exact)&&[d.name,d.scope,d.area,...d.languages].join(' ').toLowerCase().includes(filters.query.toLowerCase()));
+ const fields=[['issue','Housing issue',['All',...issues]],['borough','Service area',boroughs],['language','Language',languages],['budget','Initial cost limit',budgets.map(String)],['format','Meeting format',formats],['kind','Provider type',['All','Private practice','Legal aid','Referral service','Legal advice hotline']]];
+ return <main className="container flow-page results attorney-directory"><p className="eyebrow">PUBLIC DIRECTORY</p><h1>Browse real legal providers</h1><Disclosure/><div className="panel directory-toolbar"><div className="directory-filters">{fields.map(([key,label,options])=><label key={key}>{label}<select value={filters[key]} onChange={e=>change(key,e.target.value)}>{options.map(v=><option key={v} value={v}>{key==='budget'&&v!=='Any'?v==='0'?'Free only':`Up to $${v}`:v}</option>)}</select></label>)}<label>Search<input type="search" value={filters.query} onChange={e=>change('query',e.target.value)}/></label></div><label className="directory-checkbox"><input type="checkbox" checked={filters.strict} onChange={e=>change('strict',e.target.checked)}/> Only show private practices with all selected preferences documented</label><p className="note">By default, we include related leads with missing or different preferences and label those gaps. This is a curated list, not every NYC lawyer.</p><div className="action-bar"><button className="btn secondary" onClick={()=>setFilters({issue:'All',borough:'Any borough',language:'No preference',budget:'Any',format:'Either',kind:'All',query:'',strict:false})}>Reset filters</button><Link className="btn secondary" to="/saved">Saved ({saved.length})</Link></div></div><h2>{rows.length} listed options</h2>{rows.length===0&&<p>No options meet all selected preferences. Turn off the strict filter or explore <Link to="/resources">legal resources</Link>.</p>}{rows.map(d=><ProviderCard key={d.id} d={d} saved={saved} toggle={toggle}/>)}</main>
 }
-
-function ScrollOnNavigation() {
-  const { pathname, hash } = useLocation();
-  useEffect(() => { if (!hash) window.scrollTo(0, 0); }, [pathname, hash]);
-  return null;
-}
-
-function feeText(lawyer) {
-  return lawyer.fee === 0 ? 'Free consultation' : `$${lawyer.fee} consultation`;
-}
-
-function SaveButton({ lawyer, saved, setSaved }) {
-  const isSaved = saved.includes(lawyer.id);
-  return <button className={`btn ${isSaved ? 'secondary' : ''}`} aria-pressed={isSaved} onClick={() => { recordEvent(isSaved ? 'unsave' : 'save', lawyer.id); setSaved(prev => prev.includes(lawyer.id) ? prev.filter(id => id !== lawyer.id) : [...prev, lawyer.id]); }}><Bookmark size={18}/>{isSaved ? 'Saved — remove' : 'Save lawyer'}</button>;
-}
-
-function LawyerProfile({ saved, setSaved, reviews, refresh }) {
-  useEffect(() => { if (refresh) void refresh(); }, [refresh]);
-  const { id } = useParams();
-  const lawyer = lawyers.find(l => l.id === id);
-  if (!lawyer) return <main className="container flow-page"><h1>Profile not found</h1><Link className="btn" to="/results">Back to matches</Link></main>;
-  return <main className="container flow-page results">
-    <Link className="back-link" to="/results"><ArrowLeft size={17}/> Back to matches</Link>
-    <div className="notice">Sample attorney profile. All details are fictional. No lawyer is contacted or endorsed by this prototype.</div>
-    <article className="panel profile-panel">
-      <div className="result-header"><div className="identity"><div className="avatar">{lawyer.id}</div><div><p className="eyebrow">SAMPLE HOUSING LAWYER</p><h1>{lawyer.name}</h1><p className="note">{lawyer.experience} years of illustrative experience</p></div></div><strong className="fee">{feeText(lawyer)}</strong></div>
-      <div className="profile-details">
-        <div><h3>Practice areas</h3><div className="tags">{lawyer.issues.map(issue => <span key={issue}>{issue}</span>)}</div></div>
-        <div><h3>Location</h3><p>{lawyer.borough}, New York City</p></div>
-        <div><h3>Languages spoken</h3><p>{lawyer.languages.join(', ')}</p></div>
-        <div><h3>Consultation format</h3><p>{lawyer.formats.join(' / ')}</p></div>
-        <div><h3>Initial consultation fee</h3><p>{feeText(lawyer)}</p><p className="note">Further legal fees are not available in this demo.</p></div>
-        <div><h3>Credentials</h3><p>Not verified — fictional profile.</p></div>
-      </div>
-      <div className="action-bar"><SaveButton lawyer={lawyer} saved={saved} setSaved={setSaved}/><Link className="btn secondary" to="/compare"><Columns3 size={18}/> Compare lawyers</Link></div>
-    </article>
-    <ReviewSection lawyer={lawyer} reviews={reviews}/>
-  </main>;
-}
-
-function SavedLawyers({ saved, setSaved }) {
-  const list = saved.map(id => lawyers.find(l => l.id === id)).filter(Boolean);
-  return <main className="container flow-page results">
-    <p className="eyebrow">YOUR SHORTLIST</p><h1>Saved lawyers</h1><p className="lead">Keep track of options you would consider contacting.</p>
-    <div className="notice">All profiles are fictional. Your shortlist is saved only in this browser.</div>
-    <div className="action-bar"><Link className="btn secondary" to="/results"><ArrowLeft size={18}/> Back to matches</Link><Link className="btn" to="/compare"><Columns3 size={18}/> Compare lawyers</Link></div>
-    {list.length === 0 ? <div className="panel"><h2>No saved lawyers yet.</h2><p>Save a lawyer from your matches or their profile to start a shortlist.</p></div> : list.map(l => <article key={l.id} className="panel result-card"><div className="result-header"><h2>{l.name}</h2><strong className="fee">{feeText(l)}</strong></div><div className="profile-info"><span>{l.borough}</span><span>{l.languages.join(', ')}</span></div><p><strong>Practice areas:</strong> {l.issues.join(', ')}</p><div className="action-bar"><Link className="btn secondary" to={`/lawyer/${l.id}`}>View profile</Link><SaveButton lawyer={l} saved={saved} setSaved={setSaved}/></div></article>)}
-  </main>;
-}
-
-function Compare({ saved, reviews, refresh }) {
-  useEffect(() => { if (refresh) void refresh(); }, [refresh]);
-  const candidates = saved.map(id => lawyers.find(l => l.id === id)).filter(Boolean);
-  const [selected, setSelected] = useState(() => candidates.slice(0,3).map(l => l.id));
-  const list = candidates.filter(l => selected.includes(l.id));
-  const activeIds = list.map(l => l.id);
-  const fields = [
-    ['Initial consultation', feeText], ['Practice areas', l => l.issues.join(', ')], ['Languages', l => l.languages.join(', ')], ['Borough', l => l.borough], ['Meeting format', l => l.formats.join(' / ')], ['Illustrative experience', l => `${l.experience} years`], ['Credentials', () => 'Not verified — demo'], ['Approved sample reviews', l => `${publishedReviews(reviews, l.id).length} (not verified)`]
-  ];
-  return <main className="container flow-page comparison-page">
-    <Link className="back-link" to="/saved"><ArrowLeft size={17}/> Back to saved lawyers</Link>
-    <p className="eyebrow">MAKE AN INFORMED CHOICE</p><h1>Compare lawyers</h1><p className="lead">Select two or three saved profiles to compare side by side.</p>
-    <div className="notice">All profiles and fees are fictional. This comparison does not assess legal quality or case outcomes.</div>
-    {candidates.length < 2 ? <div className="panel"><h2>Save at least two lawyers first.</h2><p>Return to your matches and build your shortlist.</p><div className="action-bar"><Link className="btn" to="/results">View matches</Link></div></div> : <>
-      <div className="panel compare-picker"><h2>Choose profiles ({list.length}/3)</h2><div className="options">{candidates.map(l => <label key={l.id} className={`option ${activeIds.includes(l.id) ? 'selected' : ''}`}><input type="checkbox" checked={activeIds.includes(l.id)} disabled={!activeIds.includes(l.id) && list.length >= 3} onChange={() => setSelected(prev => prev.includes(l.id) ? prev.filter(id => id !== l.id) : [...activeIds, l.id])}/>{l.name} · {feeText(l)}</label>)}</div></div>
-      {list.length >= 2 ? <div className="table-scroll" tabIndex={0} aria-label="Lawyer comparison table"><table className="comparison-table"><thead><tr><th scope="col">Details</th>{list.map(l => <th scope="col" key={l.id}><Link to={`/lawyer/${l.id}`}>{l.name} <ArrowRight size={15}/></Link></th>)}</tr></thead><tbody>{fields.map(([label, get]) => <tr key={label}><th scope="row">{label}</th>{list.map(l => <td key={l.id}>{get(l)}</td>)}</tr>)}</tbody></table></div> : <p className="note">Select at least two profiles to display the comparison.</p>}
-    </>}
-  </main>;
-}
-
-const useActiveReviews = cloudReviewsEnabled ? useCloudReviews : useReviews;
-function App() {
-  const [answers,setAnswers] = useStoredState('match-trust-answers-v1', {});
-  const [saved,setSaved] = useStoredState('match-trust-saved-v1', []);
-  const { reviews, setReviews, storageError, refresh, cloudError } = useActiveReviews();
-  return <BrowserRouter><ScrollOnNavigation/><Navbar saved={saved}/><StudyBanner/>{cloudError && <div className="container notice" role="alert">Shared reviews unavailable. Refresh after checking the database setup.</div>}{storageError && <div className="notice" role="alert">Browser storage is unavailable. Reviews will not persist after refresh.</div>}<Routes>
-    <Route path="/" element={<Home/>}/>
-    <Route path="/study" element={<RemoteStudy resetJourney={() => {setAnswers({});setSaved([]);}}/>}/>
-    <Route path="/resources" element={<LegalResources answers={answers}/>}/>
-    <Route path="/intake" element={<Intake answers={answers} setAnswers={setAnswers}/>}/>
-    <Route path="/results" element={<Results answers={answers} saved={saved} setSaved={setSaved}/>}/>
-    <Route path="/lawyer/:id" element={<LawyerProfile saved={saved} setSaved={setSaved} reviews={reviews} refresh={refresh}/>}/>
-    <Route path="/saved" element={<SavedLawyers saved={saved} setSaved={setSaved}/>}/>
-    <Route path="/compare" element={<Compare saved={saved} reviews={reviews} refresh={refresh}/>}/>
-    <Route path="/lawyer/:id/review" element={cloudReviewsEnabled ? <CloudReviewForm/> : <ReviewForm setReviews={setReviews}/>}/>
-    <Route path="/experiments" element={<ExperimentDashboard resetJourney={() => {setAnswers({});setSaved([]);}}/>}/>
-    <Route path="/moderation" element={cloudReviewsEnabled ? <CloudModeration refresh={refresh}/> : <Moderation reviews={reviews} setReviews={setReviews}/>}/>
-    <Route path="*" element={<main className="container flow-page"><h1>Page not found</h1><Link className="btn" to="/">Return home</Link></main>}/>
-  </Routes><Footer/></BrowserRouter>;
-}
+function Profile({answers,saved,toggle}){const {id}=useParams();const raw=directory.find(d=>d.id===id);if(!raw)return <Navigate to="/directory" replace/>;const d=evaluate(raw,answers);return <main className="container flow-page results"><Link className="back-link" to="/results"><ArrowLeft size={17}/> Back to matching</Link><Disclosure/><ProviderCard d={d} saved={saved} toggle={toggle}/><div className="panel"><h2>Contact and verify</h2><p>{d.phone?`Published phone: ${d.phone}`:'See provider website for contact details.'}</p><p><strong>Published languages:</strong> {d.languages.join(', ')||'Not confirmed'}{d.interpreter?' · Intake interpretation available':''}</p><p><strong>Published meeting formats:</strong> {d.formats.join(', ')||'Not confirmed'}</p><div className="action-bar"><a className="btn" href={d.contact} target="_blank" rel="noopener noreferrer">Visit provider <ExternalLink size={17}/></a><a className="btn secondary" href={registrationUrl} target="_blank" rel="noopener noreferrer">Check NY attorney registration <ExternalLink size={17}/></a></div><p className="note">No client reviews or ratings have been verified for this provider. Former sample reviews are not associated with real listings.</p></div></main>}
+function Saved({answers,saved,toggle}){return <main className="container flow-page results"><h1>Saved legal options</h1><p className="lead">Your shortlist is stored in this browser.</p><div className="action-bar"><Link className="btn secondary" to="/directory">Browse options</Link><Link className="btn" to="/compare">Compare options</Link></div>{!saved.length&&<p>No options saved yet.</p>}{saved.map(id=>directory.find(d=>d.id===id)).filter(Boolean).map(d=><ProviderCard key={d.id} d={evaluate(d,answers)} saved={saved} toggle={toggle}/>)}</main>}
+function Compare({saved}){const candidates=directory.filter(d=>saved.includes(d.id));const [selected,setSelected]=useState(()=>saved.slice(0,3));const list=candidates.filter(d=>selected.includes(d.id));const fields=[['Type',d=>d.kind],['Published area',d=>d.area],['Initial cost',d=>d.feeText],['Documented issues',d=>d.issues.join(', ')||'General housing — ask'],['Languages',d=>d.languages.join(', ')|| (d.interpreter?'Intake interpreters':'Not confirmed')],['Meeting',d=>d.formats.join(', ')||'Not confirmed'],['Source',d=><Source href={d.source}>Provider website</Source>]];return <main className="container flow-page results"><h1>Compare legal options</h1><Disclosure/><Link to="/saved">Back to saved options</Link><div className="panel"><h2>Choose up to three ({list.length}/3)</h2>{candidates.map(d=><label key={d.id} className="option"><input type="checkbox" checked={selected.includes(d.id)} disabled={!selected.includes(d.id)&&list.length>=3} onChange={()=>setSelected(s=>s.includes(d.id)?s.filter(x=>x!==d.id):[...s,d.id])}/>{d.name}</label>)}{candidates.length<2&&<p>Save at least two options to compare.</p>}</div>{list.length>=2&&<div className="table-scroll"><table className="comparison-table"><thead><tr><th>Details</th>{list.map(d=><th key={d.id}><Link to={`/lawyer/${d.id}`}>{d.name}</Link></th>)}</tr></thead><tbody>{fields.map(([label,get])=><tr key={label}><th>{label}</th>{list.map(d=><td key={d.id}>{get(d)}</td>)}</tr>)}</tbody></table></div>}</main>}
+function Footer(){return <footer className="footer"><div className="container"><div className="logo"><Scale size={24}/> Match & Trust</div><p>Cornell Tech · Product Studio · Group 515</p><p>Educational prototype · Published sources reviewed {checkedOn} · Not legal advice.</p><p><Link className="footer-link" to="/resources">Legal resources</Link> · <Source href={registrationUrl}>NY attorney registration</Source> · <Link className="footer-link" to="/experiments">Experiment dashboard</Link></p></div></footer>}
+function useStoredState(key,fallback){const [value,setValue]=useState(()=>{try{const v=JSON.parse(localStorage.getItem(key));if(Array.isArray(fallback))return Array.isArray(v)?[...new Set(v.filter(id=>directory.some(d=>d.id===id)))]:fallback;return v&&typeof v==='object'&&!Array.isArray(v)?v:fallback;}catch{return fallback;}});useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{/* Storage unavailable */}},[key,value]);return [value,setValue]}
+function ScrollOnNavigation(){const {pathname,hash}=useLocation();useEffect(()=>{if(!hash)window.scrollTo(0,0)},[pathname,hash]);return null}
+function App(){const [answers,setAnswers]=useStoredState('match-trust-answers-v1',{});const [saved,setSaved]=useStoredState('match-trust-real-directory-v1',[]);function toggle(id){const on=saved.includes(id);recordEvent(on?'unsave':'save',id);setSaved(prev=>on?prev.filter(x=>x!==id):[...prev,id]);}const resetJourney=()=>{setAnswers({});setSaved([]);};return <BrowserRouter><ScrollOnNavigation/><Navbar saved={saved}/><StudyBanner/><Routes><Route path="/" element={<Home/>}/><Route path="/study" element={<RemoteStudy resetJourney={resetJourney}/>}/><Route path="/resources" element={<LegalResources answers={answers}/>}/><Route path="/directory" element={<Directory answers={answers} saved={saved} toggle={toggle}/>}/><Route path="/intake" element={<Intake answers={answers} setAnswers={setAnswers}/>}/><Route path="/results" element={<Results answers={answers} saved={saved} toggle={toggle}/>}/><Route path="/lawyer/:id" element={<Profile answers={answers} saved={saved} toggle={toggle}/>}/><Route path="/saved" element={<Saved answers={answers} saved={saved} toggle={toggle}/>}/><Route path="/compare" element={<Compare saved={saved}/>}/><Route path="/lawyer/:id/review" element={<Navigate to="/directory" replace/>}/><Route path="/moderation" element={<main className="container flow-page"><h1>Review submissions paused</h1><p>Sample review moderation has been retired from the public app. Real-client review verification has not been implemented. Prior sample records remain separate in the database.</p><Link to="/">Return home</Link></main>}/><Route path="/experiments" element={<ExperimentDashboard resetJourney={resetJourney}/>}/><Route path="*" element={<main className="container flow-page"><h1>Page not found</h1><Link to="/">Return home</Link></main>}/></Routes><Footer/></BrowserRouter>}
 export default App;
