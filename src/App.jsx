@@ -8,6 +8,7 @@ import { useReviews, ReviewSection, ReviewForm, Moderation } from './ReviewWorkf
 import { publishedReviews } from './reviews.js';
 import { ExperimentDashboard, PremiumOffers } from './ExperimentWorkflow.jsx';
 import { recordEvent } from './experiments.js';
+import LegalResources, { ResourceSuggestions } from './LegalResources.jsx';
 
 const questions = [
   { key: 'issue', label: 'What housing issue do you need help with?', options: issues },
@@ -20,7 +21,7 @@ const questions = [
 function Navbar({ saved }) {
   return <header className="navbar"><div className="container nav-inner">
     <Link className="logo" to="/"><Scale size={28}/><span>Match & Trust</span></Link>
-    <nav><a href="/#how-it-works">How it works</a><Link className="saved-nav" to="/saved"><Bookmark size={17}/> Saved ({saved.length})</Link><Link className="btn small" to="/intake">Find a lawyer</Link></nav>
+    <nav><a href="/#how-it-works">How it works</a><Link to="/resources">Legal resources</Link><Link className="saved-nav" to="/saved"><Bookmark size={17}/> Saved ({saved.length})</Link><Link className="btn small" to="/intake">Find a lawyer</Link></nav>
   </div></header>;
 }
 
@@ -41,7 +42,7 @@ function Home() {
       <div><p className="eyebrow">NYC HOUSING LAW · MADE ACCESSIBLE</p><h1>Find a housing lawyer you can <span>trust.</span></h1>
         <p className="lead">Personalized lawyer matches for international student renters navigating housing disputes in New York City.</p>
         <Link className="btn" to="/intake">Get my 3 free matches <ArrowRight size={20}/></Link>
-        <p className="note">Matching is free. Consultation fees may vary. Prototype using sample profiles.</p>
+        <p className="note">Matching is free. Consultation fees may vary. Prototype using sample profiles.</p><Link className="resource-home-link" to="/resources">Looking for real legal help? Explore public resources <ArrowRight size={16}/></Link>
       </div>
       <div className="panel"><h2>Your legal needs come first.</h2>
         {features.map(([Icon, title, text]) => <div className="feature" key={title}><div className="feature-icon"><Icon size={24}/></div><div><h3>{title}</h3><p>{text}</p></div></div>)}
@@ -91,12 +92,13 @@ function Results({ answers, saved, setSaved }) {
       <p><strong>Practice areas:</strong> {l.issues.join(', ')}</p><div className="reasons"><p><CheckCircle size={17}/> Matches your housing issue and budget</p><p>{l.sameLanguage ? 'Meets language preference' : 'Preferred language unavailable'}</p><p>{l.sameBorough ? 'Meets location preference' : 'Outside preferred borough'}</p><p>{l.sameFormat ? 'Meets meeting preference' : 'Preferred meeting format unavailable'}</p></div>
       <div className="action-bar"><Link className="btn secondary" to={`/lawyer/${l.id}`}>View profile <ArrowRight size={18}/></Link><button className={`btn ${saved.includes(l.id) ? 'secondary' : ''}`} onClick={() => toggle(l.id)} aria-pressed={saved.includes(l.id)}><Bookmark size={18}/>{saved.includes(l.id) ? 'Saved — remove' : 'Save lawyer'}</button></div>
     </article>)}
+    <ResourceSuggestions answers={answers}/>
     <PremiumOffers/>
     {matches.length > 0 && matches.length < 3 && <p className="note">Fewer than three profiles meet your issue and budget. We do not add unsuitable matches just to fill the list.</p>}
   </main>;
 }
 
-function Footer() { return <footer className="footer"><div className="container"><div className="logo"><Scale size={24}/> Match & Trust</div><p>Cornell Tech · Product Studio · Group 515</p><p>Educational prototype. Not legal advice. Profiles and prices are illustrative.</p><p><Link className="footer-link" to="/moderation">Demo moderation workspace</Link> · <Link className="footer-link" to="/experiments">Experiment dashboard</Link></p></div></footer>; }
+function Footer() { return <footer className="footer"><div className="container"><div className="logo"><Scale size={24}/> Match & Trust</div><p>Cornell Tech · Product Studio · Group 515</p><p>Educational prototype. Not legal advice. Profiles and prices are illustrative.</p><p><Link className="footer-link" to="/resources">Real legal resources</Link> · <Link className="footer-link" to="/moderation">Demo moderation workspace</Link> · <Link className="footer-link" to="/experiments">Experiment dashboard</Link></p></div></footer>; }
 
 function useStoredState(key, fallback) {
   const [value, setValue] = useState(() => {
@@ -187,6 +189,7 @@ function App() {
   const { reviews, setReviews, storageError } = useReviews();
   return <BrowserRouter><ScrollOnNavigation/><Navbar saved={saved}/>{storageError && <div className="notice" role="alert">Browser storage is unavailable. Reviews will not persist after refresh.</div>}<Routes>
     <Route path="/" element={<Home/>}/>
+    <Route path="/resources" element={<LegalResources answers={answers}/>}/>
     <Route path="/intake" element={<Intake answers={answers} setAnswers={setAnswers}/>}/>
     <Route path="/results" element={<Results answers={answers} saved={saved} setSaved={setSaved}/>}/>
     <Route path="/lawyer/:id" element={<LawyerProfile saved={saved} setSaved={setSaved} reviews={reviews}/>}/>

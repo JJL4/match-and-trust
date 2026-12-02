@@ -37,3 +37,16 @@
 .metric strong { font-size: 32px; color: #176f66; }
 .metric span { font-size: 14px; }
 @media(max-width:760px) { .offer-grid { grid-template-columns: 1fr; } .experiment-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+/* v0.5: real public legal resources, kept separate from demo profiles. */
+.resource-home-link { display: inline-flex; gap: .4rem; align-items: center; margin-top: 1rem; text-decoration: underline; text-underline-offset: 3px; }
+.resource-section { margin: 2rem 0; padding-top: 1.5rem; border-top: 1px solid #d5e4e1; }
+.resource-section h2 { margin-bottom: .5rem; }
+.resource-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 1rem; margin: 1.25rem 0; }
+.resource-card { display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; min-width: 0; }
+.resource-card h3 { margin: 0; font-size: 1.1rem; }
+.resource-card p { margin: 0; }
+.resource-card .resource-cost { font-weight: 650; color: #176f66; }
+.resource-card .btn { margin-top: auto; white-space: normal; text-align: left; }
+.resources-page .notice { margin: 1rem 0; }
+.resources-page > .note { margin: 1rem 0; }
