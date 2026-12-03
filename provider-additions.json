@@ -1,0 +1,362 @@
+[
+  {
+    "id": "real-outerbridge",
+    "name": "Outerbridge Law P.C.",
+    "kind": "Private practice",
+    "area": "NYC service area",
+    "coverage": [
+      "All"
+    ],
+    "issues": [
+      "Security deposit",
+      "Eviction",
+      "Rent overcharge"
+    ],
+    "languages": [
+      "French",
+      "Haitian Creole",
+      "Spanish"
+    ],
+    "fee_max": null,
+    "fee_text": "Not published — ask provider",
+    "scope": "Tenant practice includes deposit recovery, eviction defense and rent overcharges.",
+    "source": "https://www.outerbridgelaw.com/practice-areas/real-estate/landlord-tenant-law-for-renters/",
+    "contact": "https://www.outerbridgelaw.com/practice-areas/real-estate/landlord-tenant-law-for-renters/",
+    "formats": [],
+    "note": "Founder lists French, Creole and Spanish; confirm language proficiency for your matter. Firm also represents owners; check conflicts.",
+    "extra_source": "https://www.outerbridgelaw.com/attorney/altagracia-b-pierre-outerbridge/",
+    "phone": "212-364-5593",
+    "general": true,
+    "interpreter": false,
+    "source_checked_on": "2026-12-02"
+  },
+  {
+    "id": "real-ndlc",
+    "name": "The NDLC Law Firm, PLLC",
+    "kind": "Private practice",
+    "area": "Bronx-based; all five boroughs",
+    "coverage": [
+      "All"
+    ],
+    "issues": [
+      "Security deposit",
+      "Eviction",
+      "Lease dispute",
+      "Repairs and habitability"
+    ],
+    "languages": [
+      "English",
+      "Spanish"
+    ],
+    "fee_max": null,
+    "fee_text": "Free case evaluation advertised; legal consultation fee unconfirmed",
+    "scope": "Housing Court representation includes eviction, lease, repair and deposit disputes.",
+    "source": "https://ndlclaw.com/housing-court",
+    "contact": "https://ndlclaw.com/intake",
+    "formats": [
+      "Virtual"
+    ],
+    "note": "Firm describes a virtual practice and bilingual services. Free evaluation is not assumed to be free legal advice; represents both sides.",
+    "extra_source": "https://ndlclaw.com/attorney",
+    "phone": "888-886-3525",
+    "general": false,
+    "interpreter": false,
+    "source_checked_on": "2026-12-02"
+  },
+  {
+    "id": "real-yuan-jiang",
+    "name": "The Law Firm of Yuan Jiang, P.C.",
+    "kind": "Private practice",
+    "area": "Brooklyn",
+    "coverage": [
+      "Brooklyn"
+    ],
+    "issues": [
+      "Eviction"
+    ],
+    "languages": [
+      "English",
+      "Cantonese"
+    ],
+    "fee_max": null,
+    "fee_text": "Not published — ask provider",
+    "scope": "Garwin Leung handles tenant proceedings and unlawful lockouts as well as landlord matters.",
+    "source": "https://yuanjiangpc.com/en/about",
+    "contact": "https://yuanjiangpc.com/en/about",
+    "formats": [],
+    "note": "Attorney Leung lists English and Cantonese. Staff offer Mandarin and Korean communication support; attorney proficiency in those languages is not confirmed. Check conflicts.",
+    "extra_source": null,
+    "phone": null,
+    "general": true,
+    "interpreter": false,
+    "source_checked_on": "2026-12-02"
+  },
+  {
+    "id": "real-mcadams",
+    "name": "McAdams Law",
+    "kind": "Private practice",
+    "area": "NYC service area",
+    "coverage": [
+      "All"
+    ],
+    "issues": [
+      "Eviction",
+      "Lease dispute"
+    ],
+    "languages": [],
+    "fee_max": 0,
+    "fee_text": "Free initial telephone consultation advertised",
+    "scope": "Tenant-focused eviction defense and lease-related disputes.",
+    "source": "https://www.mcadamslaw.net/landlord-tenant-law/",
+    "contact": "https://www.mcadamslaw.net/landlord-tenant-law/",
+    "formats": [],
+    "note": "Phone consultation is not counted as video or in-person meeting. Confirm current availability and representation fees.",
+    "extra_source": "https://www.mcadamslaw.net/",
+    "phone": null,
+    "general": true,
+    "interpreter": false,
+    "source_checked_on": "2026-12-02"
+  },
+  {
+    "id": "real-brasch",
+    "name": "Law Offices of Justin C. Brasch",
+    "kind": "Private practice",
+    "area": "NYC service area",
+    "coverage": [
+      "All"
+    ],
+    "issues": [
+      "Eviction",
+      "Repairs and habitability"
+    ],
+    "languages": [],
+    "fee_max": null,
+    "fee_text": "Not published — ask provider",
+    "scope": "Residential tenant representation, including repairs and threatened evictions.",
+    "source": "https://braschlegal.com/services/residential-tenant-law/",
+    "contact": "https://braschlegal.com/services/residential-tenant-law/",
+    "formats": [],
+    "note": "Confirm tenant-side availability and conflicts; initial consultation cost is not published in the cited page.",
+    "extra_source": null,
+    "phone": "212-267-2500",
+    "general": true,
+    "interpreter": false,
+    "source_checked_on": "2026-12-02"
+  },
+  {
+    "id": "real-sutton-sachs-meyer",
+    "name": "Sutton Sachs Meyer PLLC",
+    "kind": "Private practice",
+    "area": "NYC service area",
+    "coverage": [
+      "All"
+    ],
+    "issues": [
+      "Eviction",
+      "Lease dispute",
+      "Repairs and habitability",
+      "Rent overcharge"
+    ],
+    "languages": [],
+    "fee_max": null,
+    "fee_text": "Not published — ask provider",
+    "scope": "Tenant-side eviction defense, lease disputes, dangerous housing conditions and rent overcharges.",
+    "source": "https://www.ssm.law/real-estate/tenant-representation/",
+    "contact": "https://www.ssm.law/real-estate/tenant-representation/",
+    "formats": [],
+    "note": "Firm also represents landlords; request conflict check and confirm residential case scope.",
+    "extra_source": "https://www.ssm.law/real-estate/landlord-representation/",
+    "phone": null,
+    "general": false,
+    "interpreter": false,
+    "source_checked_on": "2026-12-02"
+  },
+  {
+    "id": "real-madison",
+    "name": "Madison Law Firm PLLC",
+    "kind": "Private practice",
+    "area": "All five boroughs",
+    "coverage": [
+      "All"
+    ],
+    "issues": [
+      "Eviction",
+      "Rent overcharge"
+    ],
+    "languages": [],
+    "fee_max": 0,
+    "fee_text": "Complimentary initial consultation advertised",
+    "scope": "Represents tenants in eviction and regulated-rent overcharge disputes.",
+    "source": "https://www.madisonlawfirm.com/rent-overcharge-and-dhcr",
+    "contact": "https://www.madisonlawfirm.com/rent-overcharge-and-dhcr",
+    "formats": [],
+    "note": "Firm also represents owners; confirm conflict check and availability.",
+    "extra_source": null,
+    "phone": "212-300-3191",
+    "general": false,
+    "interpreter": false,
+    "source_checked_on": "2026-12-02"
+  },
+  {
+    "id": "real-good-guy",
+    "name": "Good Guy Legal",
+    "kind": "Private practice",
+    "area": "Brooklyn office; NY/NJ practice",
+    "coverage": [
+      "Brooklyn"
+    ],
+    "issues": [
+      "Eviction",
+      "Repairs and habitability",
+      "Rent overcharge"
+    ],
+    "languages": [],
+    "fee_max": null,
+    "fee_text": "Not published — ask provider",
+    "scope": "Tenant defense in eviction, rent overcharge and housing-condition matters.",
+    "source": "https://goodguy.law/landlord-tenant/residential-tenants",
+    "contact": "https://goodguy.law/landlord-tenant/residential-tenants",
+    "formats": [],
+    "note": "Firm also offers landlord representation. Coverage beyond Brooklyn, consultation cost and languages require confirmation.",
+    "extra_source": "https://goodguy.law/",
+    "phone": "347-263-7196",
+    "general": false,
+    "interpreter": false,
+    "source_checked_on": "2026-12-02"
+  },
+  {
+    "id": "real-camba",
+    "name": "CAMBA Housing Legal Services",
+    "kind": "Legal aid",
+    "area": "Brooklyn and Staten Island",
+    "coverage": [
+      "Brooklyn",
+      "Staten Island"
+    ],
+    "issues": [
+      "Eviction",
+      "Repairs and habitability",
+      "Rent overcharge"
+    ],
+    "languages": [],
+    "fee_max": 0,
+    "fee_text": "Free legal aid for eligible tenants; confirm intake",
+    "scope": "Income-qualified tenants can seek help with eviction proceedings, repairs and rent overcharges.",
+    "source": "https://camba.org/programs/housing-legal-services/",
+    "contact": "https://camba.org/programs/housing-legal-services/",
+    "formats": [],
+    "note": "Income guidelines and program capacity apply; check the provider page for borough-specific contacts.",
+    "extra_source": "https://www.nyc.gov/site/hra/help/legal-assistance.page",
+    "phone": null,
+    "general": false,
+    "interpreter": false,
+    "source_checked_on": "2026-12-02"
+  },
+  {
+    "id": "real-bronxworks",
+    "name": "BronxWorks Housing Law Unit",
+    "kind": "Legal aid",
+    "area": "Bronx",
+    "coverage": [
+      "Bronx"
+    ],
+    "issues": [
+      "Eviction"
+    ],
+    "languages": [],
+    "fee_max": 0,
+    "fee_text": "Free help, subject to eligibility",
+    "scope": "Free eviction prevention, legal advice and limited representation for low-income tenants.",
+    "source": "https://bronxworks.org/our-services/legal-services/housing-law/",
+    "contact": "https://bronxworks.org/our-services/legal-services/housing-law/",
+    "formats": [],
+    "note": "Number is for early intervention; active eviction defense referrals must come through HRA/OCJ (311). Eligibility and capacity apply.",
+    "extra_source": null,
+    "phone": "646-393-4076",
+    "general": false,
+    "interpreter": false,
+    "source_checked_on": "2026-12-02"
+  },
+  {
+    "id": "real-mfj",
+    "name": "Mobilization for Justice",
+    "kind": "Legal aid",
+    "area": "Brooklyn, Bronx and Manhattan",
+    "coverage": [
+      "Brooklyn",
+      "Bronx",
+      "Manhattan"
+    ],
+    "issues": [
+      "Eviction",
+      "Repairs and habitability"
+    ],
+    "languages": [],
+    "fee_max": 0,
+    "fee_text": "Free legal aid, subject to program eligibility",
+    "scope": "Free tenant assistance for eviction prevention and housing conditions through specified programs.",
+    "source": "https://mobilizationforjustice.org/get-help/how-to-get-help/tenants-housing/",
+    "contact": "https://mobilizationforjustice.org/get-help/how-to-get-help/tenants-housing/",
+    "formats": [],
+    "note": "Use the current neighborhood intake schedule; some programs are limited to specific groups and neighborhoods.",
+    "extra_source": "https://mobilizationforjustice.org/projects/",
+    "phone": null,
+    "general": false,
+    "interpreter": false,
+    "source_checked_on": "2026-12-02"
+  },
+  {
+    "id": "real-goddard",
+    "name": "Goddard Riverside Law Project",
+    "kind": "Legal aid",
+    "area": "West side of Manhattan — limited neighborhoods",
+    "coverage": [
+      "Manhattan"
+    ],
+    "issues": [
+      "Eviction",
+      "Repairs and habitability",
+      "Rent overcharge"
+    ],
+    "languages": [],
+    "fee_max": 0,
+    "fee_text": "Free help, subject to income and neighborhood eligibility",
+    "scope": "Free housing assistance including eviction, repairs and overcharges for qualifying local tenants.",
+    "source": "https://goddard.org/programs/fighting-homelessness/goddardlawproject/",
+    "contact": "https://goddard.org/programs/fighting-homelessness/goddardlawproject/",
+    "formats": [],
+    "note": "Representation is limited to specified west-side SRO tenants and apartment tenants in the published 100th–116th Street area. Check address and eligibility.",
+    "extra_source": null,
+    "phone": "212-799-9638",
+    "general": false,
+    "interpreter": false,
+    "source_checked_on": "2026-12-02"
+  },
+  {
+    "id": "real-nmic",
+    "name": "Northern Manhattan Improvement Corporation (NMIC)",
+    "kind": "Legal aid",
+    "area": "Manhattan and Bronx; priority ZIP codes",
+    "coverage": [
+      "Manhattan",
+      "Bronx"
+    ],
+    "issues": [
+      "Eviction",
+      "Repairs and habitability"
+    ],
+    "languages": [],
+    "fee_max": null,
+    "fee_text": "Legal aid — confirm current intake and eligibility",
+    "scope": "Housing court advocacy and representation for eviction and repair issues.",
+    "source": "https://www.nmic.org/en/housing-legal/",
+    "contact": "https://www.nmic.org/en/housing-legal/",
+    "formats": [],
+    "note": "Provider page still displays an intake suspension notice referring to July 2026. Current intake status is unconfirmed; call before relying on this option.",
+    "extra_source": null,
+    "phone": "212-822-8300",
+    "general": false,
+    "interpreter": false,
+    "source_checked_on": "2026-12-02"
+  }
+]

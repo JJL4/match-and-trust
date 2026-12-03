@@ -1,0 +1,32 @@
+[
+  {
+    "providers": 24,
+    "count": 2700,
+    "three": 2700,
+    "exact": 418,
+    "threeExact": 116,
+    "byLang": {
+      "English": 96,
+      "Mandarin": 8,
+      "Spanish": 30,
+      "Korean": 24,
+      "Hindi": 90,
+      "No preference": 170
+    }
+  },
+  {
+    "providers": 37,
+    "count": 2700,
+    "three": 2700,
+    "exact": 490,
+    "threeExact": 175,
+    "byLang": {
+      "English": 120,
+      "Mandarin": 8,
+      "Spanish": 64,
+      "Korean": 24,
+      "Hindi": 90,
+      "No preference": 184
+    }
+  }
+]
