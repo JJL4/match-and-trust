@@ -99,3 +99,10 @@ body{background:var(--paper);line-height:1.55}a,button,input,select,textarea{ -w
 .study-table td:first-child{min-width:13rem}
 .study-actions{display:flex;flex-wrap:wrap;gap:.5rem;min-width:10rem}
 .cloud-study-admin .action-bar{flex-wrap:wrap}
+
+/* v1.6.1: visible client ratings and former-client concept offer */
+.review-summary{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:650;color:#536568;line-height:1.5;margin-top:7px}
+.review-summary svg{color:#86968c;flex-shrink:0}.review-summary svg.review-star-rated{color:#a47322;fill:#e7bd75}.review-summary-link:hover{text-decoration:underline;color:var(--teal)}
+.profile-review-count{font-size:17px;font-weight:700;color:var(--teal);margin:8px 0 12px}.client-review-section{scroll-margin-top:95px}
+.former-client-offer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:#f7f9f6;border:1px solid #dce6dd;border-radius:10px;padding:12px 14px;margin-top:14px}.former-client-offer strong{font-size:14px}.former-client-offer p{margin:4px 0 0}.former-client-offer .btn{white-space:normal;text-align:center;max-width:100%}.former-client-message{flex-basis:100%;padding-top:10px;border-top:1px solid #dce6dd;font-size:13px;color:#435954}.former-client-message p{line-height:1.6}
+@media(max-width:540px){.former-client-offer .btn{width:100%}.review-summary{font-size:12px}}
