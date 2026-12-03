@@ -87,3 +87,15 @@ body{background:var(--paper);line-height:1.55}a,button,input,select,textarea{ -w
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 
 .hero h1 .hero-line{display:block;color:var(--navy)}.hero h1 em{display:block}.preview-issues>div{justify-content:flex-start;gap:9px;background:transparent;border:0;border-bottom:1px solid #e0e7e0;border-radius:0;padding:10px 2px}.preview-issues>div:last-child{border-bottom:0}.preview-issues{gap:0}.preview-caption{margin-bottom:8px}
+/* Cloud study administration */
+.cloud-study-admin .panel{margin-block:1.25rem;min-width:0}
+.cloud-study-admin .experiment-metrics .panel{margin:0}
+.cloud-study-admin .admin-form input,.cloud-study-admin .admin-form select{max-width:100%;min-width:0}
+.cloud-study-admin .study-target{display:grid;gap:.45rem;margin:1rem 0;padding-bottom:1rem;border-bottom:1px solid #d8e0da}
+.study-target progress{width:100%;height:.75rem;accent-color:#144e49}
+.study-target small{color:#526772}
+.study-table td,.study-table th{vertical-align:top;white-space:normal}
+.study-table code{font-size:.75rem;overflow-wrap:anywhere}
+.study-table td:first-child{min-width:13rem}
+.study-actions{display:flex;flex-wrap:wrap;gap:.5rem;min-width:10rem}
+.cloud-study-admin .action-bar{flex-wrap:wrap}
