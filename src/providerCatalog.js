@@ -8,7 +8,9 @@ export const toRow=d=>({id:d.id,name:d.name.trim(),kind:d.kind,area:d.area.trim(
 export function bundledCatalog(){return directory.map(d=>({...d,active:true,sourceCheckedOn:'2026-12-02'}));}
 export async function getCatalog(){
  if(!catalogClient)return {providers:bundledCatalog(),mode:'bundled'};
- const rows=[];let start=0;
- while(true){const {data,error}=await catalogClient.from('mt_providers').select('*').eq('active',true).order('id').range(start,start+499);if(error){if(['42P01','PGRST205'].includes(error.code))return {providers:bundledCatalog(),mode:'setup'};throw new Error(error.message);}rows.push(...data);if(data.length<500)break;start+=500;}
+ const rows=[];let start=0;const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),15000);
+ try{
+ while(true){const {data,error}=await catalogClient.from('mt_providers').select('*').eq('active',true).order('id').range(start,start+499).abortSignal(controller.signal);if(error){if(['42P01','PGRST205'].includes(error.code))return {providers:bundledCatalog(),mode:'setup'};throw new Error(error.message);}rows.push(...data);if(data.length<500)break;start+=500;}
  return {providers:rows.map(fromRow),mode:'cloud'};
+ }finally{clearTimeout(timeout);}
 }
