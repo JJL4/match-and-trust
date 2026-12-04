@@ -1,0 +1,14 @@
+# Match & Trust v1.6.2 — Written reviews and emphasized privacy
+
+Requires v1.6.1 and Supabase migrations 11 and 14 (client reviews and verification).
+
+1. Back up local changes. Extract the ZIP into the existing project, replacing the three src files.
+2. Run `supabase/20_written_client_reviews.sql` in the Supabase SQL Editor **before** deploying the frontend. This additive migration preserves existing review records and history. The old rating-only RPCs remain available; the older approval function refuses written reviews.
+3. Optionally run `supabase/21_written_review_audit.sql` (read-only). The first row should be all true, two constraints should be present, and invalid_approvals should be zero. This is a configuration check, not a full security test.
+4. Run `npm run build`, then `npm run dev`. Regression tests: `node tests/qa.mjs`, `node tests/cloud-study.mjs`, `node tests/review-summary.mjs`.
+5. Sign into an enrolled practice reviewer account and open an unreviewed private practice. Check the bold public-identity assurance and confidentiality warning; enter fictional generic feedback (max 500 characters) and select ratings, attest, submit. Do not enter real personal or case details.
+6. In a separate moderator tab, refresh the queue. Check that the text is visible privately, record the simulated interaction check, and confirm the approval button is disabled until the text check is selected. Approve privately. Confirm no public review or rating count changes because it is practice data. Also test a blank-text review on a different practice, and confirm a rating-only review needs no text check. An ordinary non-moderator account should not retrieve the queue or approve reviews.
+7. Genuine reviews require actual firsthand experiences, consent, interaction checks and text moderation. Only approved non-practice reviews with checked text display that text on public profiles. Negative feedback is not a reason to reject. Withdrawal/unpublishing removes it from public display, not necessarily from private records. No automatic redaction or anonymous account is promised.
+8. If the local test succeeds, stage only the files from this patch and push to main. No new dependency or environment variable required.
+
+The form displays written feedback as plain React text, not HTML. The existing rating summary RPC remains unchanged. New text and decision RPCs are explicitly permissioned; a database constraint blocks approving text without a check. The UI has a 500 UTF-16 code-unit limit, and the SQL checks a 500-character limit after trimming. The migration and end-to-end authenticated behavior have not been executed against a live database in this environment. The existing privacy experiment (2/5 vs 1/5) motivates this change, but does not establish a causal improvement; no new experiment result is claimed.
